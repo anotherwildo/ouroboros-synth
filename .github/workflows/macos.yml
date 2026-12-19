@@ -40,7 +40,12 @@ jobs:
           out="dist/Ouroboros Synth"
           app="$out/Ouroboros Synth.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp "target/bundled/Ouroboros Synth.app/Contents/MacOS/Ouroboros Synth" "$app/Contents/MacOS/Ouroboros Synth"
+          # the standalone app: one program for both Mac processors
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --locked --bin ouroboros-synth --target $t
+          done
+          lipo -create -output "$app/Contents/MacOS/Ouroboros Synth" \
+            target/aarch64-apple-darwin/release/ouroboros-synth target/x86_64-apple-darwin/release/ouroboros-synth
           sed "s/@VERSION@/$ver/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
           iconutil -c icns packaging/macos/OuroborosSynth.iconset -o "$app/Contents/Resources/OuroborosSynth.icns"
           cp -R "target/bundled/Ouroboros Synth.clap" "target/bundled/Ouroboros Synth.vst3" "$out/"
