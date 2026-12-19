@@ -23,4 +23,4 @@ d=data; [ -e ouroboros-synth.desktop ] && d=.
 cp -f "$d/ouroboros-synth.desktop" "$HOME/.local/share/applications/"
 cp -f "$d/ouroboros-synth.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/"
 command -v update-desktop-database >/dev/null && update-desktop-database -q "$HOME/.local/share/applications" || true
-echo "Installed. Open Ouroboros Synth from your app menu, or rescan plug-ins in Bitwig and add it to an instrument track."
+echo "Installed. Open Ouroboros Synth from your app menu, or rescan plug-ins in your DAW and add it to an instrument track."
