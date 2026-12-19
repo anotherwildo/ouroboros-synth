@@ -1,0 +1,78 @@
+name: macOS build
+
+# Builds Ouroboros Synth for macOS (Apple Silicon and Intel in one), runs the
+# tests, and packages the app and the CLAP and VST3 plugins in a zip.
+# Runs on pull requests, on pushes to main and by hand; a v* tag also attaches
+# the zip to that release. Pushes to main also refresh the "mac-beta"
+# pre-release, at a link that stays the same:
+#   https://github.com/anotherwildo/ouroboros-synth/releases/download/mac-beta/OuroborosSynth-macOS-beta.zip
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust for both Mac processors
+        run: |
+          rustup update stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Tests
+        run: cargo test --release --locked -p synth-core
+      - name: Build (universal)
+        run: |
+          cargo run --release --locked -p xtask -- bundle-universal ouroboros-synth --release
+          ls -la target/bundled
+      - name: Make the app
+        run: |
+          set -e
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          out="dist/Ouroboros Synth"
+          app="$out/Ouroboros Synth.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp "target/bundled/Ouroboros Synth.app/Contents/MacOS/Ouroboros Synth" "$app/Contents/MacOS/Ouroboros Synth"
+          sed "s/@VERSION@/$ver/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+          iconutil -c icns packaging/macos/OuroborosSynth.iconset -o "$app/Contents/Resources/OuroborosSynth.icns"
+          cp -R "target/bundled/Ouroboros Synth.clap" "target/bundled/Ouroboros Synth.vst3" "$out/"
+          cp packaging/macos/README-macOS.txt "$out/"
+          # ad-hoc signatures: Apple Silicon won't run unsigned code at all
+          codesign --force --deep -s - "$app" "$out/Ouroboros Synth.clap" "$out/Ouroboros Synth.vst3"
+          codesign --verify --deep "$app"
+          lipo -info "$app/Contents/MacOS/Ouroboros Synth"
+          (cd dist && ditto -c -k --keepParent "Ouroboros Synth" "OuroborosSynth-$ver-macOS.zip")
+          echo "ZIP=dist/OuroborosSynth-$ver-macOS.zip" >> $GITHUB_ENV
+      - name: Check the app runs
+        run: |
+          "./dist/Ouroboros Synth/Ouroboros Synth.app/Contents/MacOS/Ouroboros Synth" --help > help.txt
+          grep -q -- "--backend" help.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OuroborosSynth-macOS
+          path: ${{ env.ZIP }}
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 30; done
+          gh release upload "${GITHUB_REF_NAME}" "$ZIP" --clobber
+      - name: Publish the Mac beta
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$ZIP" OuroborosSynth-macOS-beta.zip
+          gh release delete mac-beta --cleanup-tag -y 2>/dev/null || true
+          gh release create mac-beta OuroborosSynth-macOS-beta.zip --prerelease --target "$GITHUB_SHA" \
+            --title "Ouroboros Synth for macOS (beta)" \
+            --notes "A test build of Ouroboros Synth for macOS (Apple Silicon and Intel): the app and the CLAP and VST3 plugins. It isn't signed with an Apple developer account, so the first time, right-click the app and choose Open. Install notes are inside the zip. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)."

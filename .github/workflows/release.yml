@@ -1,0 +1,68 @@
+name: Build and release
+
+# Tests every push and pull request. Each push to main refreshes the
+# "linux-latest" pre-release (a download link that stays the same). A v* tag (v0.1.0 …) also builds the Linux
+# zip (app, CLAP, VST3, install.sh) and publishes it as a GitHub release; the
+# macOS workflow adds the Mac zip to the same release, and the Copr workflow
+# publishes the Fedora package.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libjack-jackd2-dev libasound2-dev libx11-dev libx11-xcb-dev libxcb1-dev \
+            libxcb-icccm4-dev libxcb-dri2-0-dev libxcursor-dev libgl-dev libwayland-dev libxkbcommon-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --release --locked -p synth-core
+      - name: Build the app and plugins
+        run: |
+          cargo run --release --locked -p xtask -- bundle ouroboros-synth --release
+          cp target/release/ouroboros-synth target/bundled/
+      - name: Check the CLAP plugin loads
+        run: python3 tools/clapcheck.py "target/bundled/Ouroboros Synth.clap"
+      - name: Zip
+        run: |
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          out=dist/OuroborosSynth-$ver-linux
+          mkdir -p "$out"
+          cp -r target/bundled/* "$out/"
+          cp install.sh uninstall.sh README.md LICENSE data/ouroboros-synth.desktop data/ouroboros-synth.svg "$out/"
+          (cd dist && zip -qr "OuroborosSynth-$ver-linux.zip" "OuroborosSynth-$ver-linux")
+          echo "ZIP=dist/OuroborosSynth-$ver-linux.zip" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OuroborosSynth-linux
+          path: ${{ env.ZIP }}
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "Ouroboros Synth ${GITHUB_REF_NAME#v}" --notes-file docs/RELEASE.md
+          gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+      - name: Publish the Linux build of main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$ZIP" OuroborosSynth-linux-latest.zip
+          gh release delete linux-latest --cleanup-tag -y 2>/dev/null || true
+          gh release create linux-latest OuroborosSynth-linux-latest.zip --prerelease --target "$GITHUB_SHA" \
+            --title "Ouroboros Synth for Linux (latest build)" \
+            --notes "The newest build of Ouroboros Synth for Linux: unzip it and run ./install.sh. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d). For Fedora, the Copr package follows each tagged release."

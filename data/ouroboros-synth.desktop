@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ouroboros Synth
+GenericName=Modular synthesizer
+Comment=A modular, repatchable virtual synth room
+Exec=ouroboros-synth
+Icon=ouroboros-synth
+Terminal=false
+Categories=AudioVideo;Audio;Music;Midi;
+Keywords=synth;synthesizer;modular;eurorack;wavetable;fm;sequencer;
