@@ -79,7 +79,12 @@ struct UiState {
     confirm_delete: Option<String>,
     add_mod: (usize, usize, usize, f32),
     last_cc: Option<(u8, u8)>,
+    tutor: crate::tutor::Tutor,
 }
+
+/// For Help › Ask the Tutor (standalone only): the manual and a map of the window.
+const TUTOR_MANUAL: &str = include_str!("../README.md");
+const TUTOR_MAP: &str = "- Top bar: voice count (Mono/Legato), clock and preset name\n- Tabs: Rack (modules and cables), Patch matrix, Presets, Controllers, Help\n- Module browser for adding modules to the rack";
 
 pub fn create(shared: Arc<Shared>, params: Arc<SynthParams>) -> Option<Box<dyn Editor>> {
     let state = UiState {
@@ -95,6 +100,7 @@ pub fn create(shared: Arc<Shared>, params: Arc<SynthParams>) -> Option<Box<dyn E
         status: String::new(),
         renaming: None,
         support_tex: None,
+        tutor: Default::default(),
         keys_down: vec![],
         mouse_note: None,
         octave: 4,
@@ -116,6 +122,7 @@ pub fn create(shared: Arc<Shared>, params: Arc<SynthParams>) -> Option<Box<dyn E
             ctx.set_visuals(v);
         },
         |ctx, setter, st| {
+            crate::tutor::window(ctx, &mut st.tutor, "Ouroboros Synth", TUTOR_MAP, TUTOR_MANUAL, ACCENT);
             draw(ctx, setter, st);
             ctx.request_repaint_after(std::time::Duration::from_millis(33));
         },
@@ -1328,6 +1335,8 @@ fn help_tab(ui: &mut Ui, st: &mut UiState) {
             ui.add_space(4.0);
         }
         ui.separator();
+        crate::tutor::help_button(ui, &mut st.tutor, crate::STANDALONE.load(Ordering::Relaxed), ACCENT);
+        ui.add_space(4.0);
         crate::support::panel(ui, &mut st.support_tex, "Ouroboros Synth", ACCENT, 96.0, ("Guide and source on GitHub", crate::URL));
     });
 }

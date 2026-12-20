@@ -1,6 +1,6 @@
 [package]
 name = "synth-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 description = "Ouroboros Synth's engine: a modular, repatchable synth rack (modules, cables, voices, presets) with no plugin or UI code, shared by the plugin and Ouroboros Studio's Synth room"
