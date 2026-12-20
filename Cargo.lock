@@ -2459,7 +2459,7 @@ dependencies = [
 
 [[package]]
 name = "ouroboros-synth"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nih_plug",
  "nih_plug_egui",
@@ -3098,7 +3098,7 @@ dependencies = [
 
 [[package]]
 name = "synth-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "beatpad-core",
  "hound",
