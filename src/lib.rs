@@ -19,6 +19,7 @@ use synth_core::module::MidiOut;
 use synth_core::patch::Patch;
 
 mod gui;
+mod tutor;
 pub mod platform;
 mod support;
 
