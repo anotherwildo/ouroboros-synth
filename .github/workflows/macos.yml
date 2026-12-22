@@ -2,15 +2,13 @@ name: macOS build
 
 # Builds Ouroboros Synth for macOS (Apple Silicon and Intel in one), runs the
 # tests, and packages the app and the CLAP and VST3 plugins in a zip.
-# Runs on pull requests, on pushes to main and by hand; a v* tag also attaches
-# the zip to that release. Pushes to main also refresh the "mac-beta"
+# Runs for v* tags (and attaches the zip to that release) and by hand from the
+# Actions tab (Run workflow); a run by hand on main refreshes the "mac-beta"
 # pre-release, at a link that stays the same:
 #   https://github.com/anotherwildo/ouroboros-synth/releases/download/mac-beta/OuroborosSynth-macOS-beta.zip
 on:
   workflow_dispatch:
-  pull_request:
   push:
-    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -72,7 +70,7 @@ jobs:
           for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 30; done
           gh release upload "${GITHUB_REF_NAME}" "$ZIP" --clobber
       - name: Publish the Mac beta
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
