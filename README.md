@@ -54,7 +54,7 @@ Demos rendered straight from the presets (9 seconds each): [classic poly](docs/a
 
 From source: `./install.sh` builds first (Fedora: `sudo dnf install cargo jack-audio-connection-kit-devel alsa-lib-devel libX11-devel mesa-libGL-devel wayland-devel`).
 
-**macOS:** a test build for Apple Silicon and Intel is at [mac-beta](https://github.com/anotherwildo/ouroboros-synth/releases/download/mac-beta/OuroborosSynth-macOS-beta.zip). It isn't signed with an Apple developer account, so right-click the app and choose Open the first time.
+**macOS:** a test build for Apple Silicon and Intel is at [mac-beta](https://github.com/anotherwildo/ouroboros-synth/releases/download/mac-beta/OuroborosSynth-macOS-beta.zip). It isn't signed with an Apple developer account, so the first time, open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
 ## Building and testing
 
