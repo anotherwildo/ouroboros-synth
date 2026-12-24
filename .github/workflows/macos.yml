@@ -32,6 +32,13 @@ jobs:
           cargo run --release --locked -p xtask -- bundle-universal ouroboros-synth --release
           ls -la target/bundled
       - name: Make the app
+        env:
+          APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
           set -e
           ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
@@ -47,9 +54,11 @@ jobs:
           sed "s/@VERSION@/$ver/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
           iconutil -c icns packaging/macos/OuroborosSynth.iconset -o "$app/Contents/Resources/OuroborosSynth.icns"
           cp -R "target/bundled/Ouroboros Synth.clap" "target/bundled/Ouroboros Synth.vst3" "$out/"
-          cp packaging/macos/README-macOS.txt "$out/"
-          # ad-hoc signatures: Apple Silicon won't run unsigned code at all
-          codesign --force --deep -s - "$app" "$out/Ouroboros Synth.clap" "$out/Ouroboros Synth.vst3"
+          if [ -n "$APPLE_CERT_P12" ]; then first="Open the app. It's signed and notarized, so macOS only asks you to confirm."
+          else first="Open the app once, then go to System Settings > Privacy \\& Security and click Open Anyway (it isn't notarized yet)."; fi
+          sed "s/@FIRST_OPEN@/$first/" packaging/macos/README-macOS.txt > "$out/README-macOS.txt"
+          # signed and notarized once the Apple secrets exist, ad-hoc until then
+          packaging/macos/sign.sh "$app" "$out/Ouroboros Synth.clap" "$out/Ouroboros Synth.vst3"
           codesign --verify --deep "$app"
           lipo -info "$app/Contents/MacOS/Ouroboros Synth"
           (cd dist && ditto -c -k --keepParent "Ouroboros Synth" "OuroborosSynth-$ver-macOS.zip")
@@ -73,9 +82,12 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ secrets.APPLE_CERT_P12 != '' }}
         run: |
           cp "$ZIP" OuroborosSynth-macOS-beta.zip
+          if [ "$SIGNED" = true ]; then note="It's signed and notarized, so it opens normally."
+          else note="It isn't signed with an Apple developer account, so the first time, open it, then go to System Settings > Privacy & Security and click Open Anyway."; fi
           gh release delete mac-beta --cleanup-tag -y 2>/dev/null || true
           gh release create mac-beta OuroborosSynth-macOS-beta.zip --prerelease --target "$GITHUB_SHA" \
             --title "Ouroboros Synth for macOS (beta)" \
-            --notes "A test build of Ouroboros Synth for macOS (Apple Silicon and Intel): the app and the CLAP and VST3 plugins. It isn't signed with an Apple developer account, so the first time, right-click the app and choose Open. Install notes are inside the zip. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)."
+            --notes "A test build of Ouroboros Synth for macOS (Apple Silicon and Intel): the app and the CLAP and VST3 plugins. $note Install notes are inside the zip. Built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d)."
