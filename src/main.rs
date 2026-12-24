@@ -1,15 +1,42 @@
-//! The standalone app. Audio and MIDI go through JACK (PipeWire provides it on
-//! Fedora); connect keyboards and controllers to it in qpwgraph or MIDI Bridge.
+//! The standalone app. On Linux, audio and MIDI go through JACK (PipeWire provides
+//! it on Fedora); connect keyboards and controllers to it in qpwgraph or MIDI
+//! Bridge. On macOS they go through CoreAudio and CoreMIDI, and on Windows through
+//! WASAPI (or JACK, if it's running) and Windows's MIDI; there the app listens to
+//! every keyboard and controller by itself.
+
+// no console window behind the app
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 use nih_plug::prelude::*;
 
 fn main() {
     ouroboros_synth::STANDALONE.store(true, std::sync::atomic::Ordering::Relaxed);
     let mut args: Vec<String> = std::env::args().collect();
+    let given = |args: &[String], names: &[&str]| args.iter().any(|a| names.iter().any(|n| a.starts_with(n)));
     // hear the default input on the Audio in module unless told otherwise
-    if !args.iter().any(|a| a.starts_with("--connect-jack-inputs")) && !args.iter().any(|a| a == "--help" || a == "-h") {
-        args.push("--connect-jack-inputs".into());
-        args.push("system:capture_1,system:capture_2".into());
+    if !given(&args, &["--connect-jack-inputs", "--help", "-h"]) {
+        if cfg!(target_os = "linux") {
+            args.push("--connect-jack-inputs".into());
+            args.push("system:capture_1,system:capture_2".into());
+        }
+        // "default" and "all" are additions of ours: see packaging/native-audio.sh
+        if option_env!("NATIVE_AUDIO").is_some() {
+            for (name, value) in [("--input-device", "default"), ("--midi-input", "all")] {
+                if !given(&args, &[name]) {
+                    args.push(name.into());
+                    args.push(value.into());
+                }
+            }
+        }
+    }
+    // a Windows app has no terminal to write to, so say what went wrong in a file
+    if cfg!(windows) && std::env::var_os("NIH_LOG").is_none() {
+        let dir = ouroboros_synth::platform::data_home().join("ouroboros-synth");
+        if std::fs::create_dir_all(&dir).is_ok() {
+            let log = dir.join("log.txt");
+            let _ = std::fs::remove_file(&log);
+            std::env::set_var("NIH_LOG", log);
+        }
     }
     nih_export_standalone_with_args::<ouroboros_synth::OuroborosSynth, _>(args);
 }
