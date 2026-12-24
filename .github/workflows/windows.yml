@@ -35,7 +35,9 @@ jobs:
           eval "$(packaging/native-audio.sh)"
           cargo run --release -p xtask -- bundle ouroboros-synth --release --config "$NATIVE_AUDIO_CONFIG"
           mkdir -p dist/windows
-          cp -r "target/bundled/Ouroboros Synth.exe" "target/bundled/Ouroboros Synth.clap" "target/bundled/Ouroboros Synth.vst3" dist/windows/
+          cargo build --release --config "$NATIVE_AUDIO_CONFIG" --bin ouroboros-synth
+          cp target/release/ouroboros-synth.exe "dist/windows/Ouroboros Synth.exe"
+          cp -r "target/bundled/Ouroboros Synth.clap" "target/bundled/Ouroboros Synth.vst3" dist/windows/
           ls -laR dist/windows
       - name: Tests of the audio and MIDI inputs
         run: |
