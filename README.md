@@ -1,6 +1,6 @@
 # Ouroboros Synth
 
-A modular, repatchable virtual synth room. Every module's outputs can go into any input, and onto any knob, so any patch can become any instrument. It runs as a standalone app and as a CLAP or VST3 plugin in any DAW, on Linux and macOS, and it is the Synth room of [Ouroboros Studio](https://github.com/anotherwildo/ouroboros-studio).
+A modular, repatchable virtual synth room. Every module's outputs can go into any input, and onto any knob, so any patch can become any instrument. It runs as a standalone app and as a CLAP or VST3 plugin in any DAW, on Linux, macOS and Windows, and it is the Synth room of [Ouroboros Studio](https://github.com/anotherwildo/ouroboros-studio).
 
 ![The rack](docs/screenshot-rack.png)
 
@@ -39,8 +39,8 @@ Modules marked POLY run once per voice (up to 16). Poly signals into a mono modu
 ## Controllers and outside gear
 
 - **Any MIDI keyboard or controller** plays it: notes, velocity, pitch bend, mod wheel, sustain and aftertouch. MIDI learn maps any knob, fader or pad to any knob or macro. Ready-made maps follow the factory settings of a few common controllers (Akai MIDImix and MPD218, M-Audio Keystation 49).
-- **Hardware synths:** the MIDI out module sends notes (one per voice) and two CCs on the plugin's MIDI output. In the app, connect it in qpwgraph or route it with MIDI Bridge.
-- **Eurorack:** the CV/gate out module sends eight DC signals on the plugin's CV outputs. Use a DC-coupled audio interface and calibrate with the tuner.
+- **Hardware synths:** the MIDI out module sends notes (one per voice) and two CCs on the plugin's MIDI output. In the Linux app, connect it in qpwgraph or route it with MIDI Bridge; on macOS and Windows, use the plugin in a DAW for this.
+- **Eurorack:** the CV/gate out module sends eight DC signals on the plugin's CV outputs. The macOS and Windows apps have no CV outputs, so use the plugin there. Use a DC-coupled audio interface and calibrate with the tuner.
 - **Audio in:** run a guitar, mic or drum machine through the filters, granular and effects.
 - **Clock:** sequencers, synced LFOs and delays follow the DAW's tempo and position, and keep running when it stops; or switch to the internal clock.
 
@@ -55,6 +55,14 @@ Demos rendered straight from the presets (9 seconds each): [classic poly](docs/a
 From source: `./install.sh` builds first (Fedora: `sudo dnf install cargo jack-audio-connection-kit-devel alsa-lib-devel libX11-devel mesa-libGL-devel wayland-devel`).
 
 **macOS:** a test build for Apple Silicon and Intel is at [mac-beta](https://github.com/anotherwildo/ouroboros-synth/releases/download/mac-beta/OuroborosSynth-macOS-beta.zip). It isn't signed with an Apple developer account, so the first time, open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
+
+In the app, plug in a keyboard or controller and play; it doesn't matter whether the app is already open.
+
+**Windows 10 or 11:** run `OuroborosSynth-…-Windows-Setup.exe` from the [latest release](https://github.com/anotherwildo/ouroboros-synth/releases) that has one. It installs the app and, if you leave them ticked, the CLAP and VST3 plugins. Until it's signed, Windows warns you: click **More info**, then **Run anyway**.
+
+- The app plays every connected keyboard and controller, including ones you plug in later. If one does nothing, close other programs that use it: many work with one program at a time.
+- Sound goes to Windows's default output, which adds some delay to what you play. For the least delay, use the plugin in a DAW with your interface's ASIO driver, or start [JACK](https://jackaudio.org) before the app.
+- `%APPDATA%\ouroboros-synth\log.txt` says which devices were opened. Your patches are in the `patches` folder next to it.
 
 ## Building and testing
 

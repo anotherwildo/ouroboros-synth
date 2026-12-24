@@ -7,4 +7,5 @@ The first release of Ouroboros Synth: a modular, repatchable synth room, as an a
 - MIDI out to hardware synths, CV/gate out for Eurorack, and a send for the Ouroboros looper
 
 **Linux:** download the zip, unzip it and run `./install.sh`.
+**Windows:** download and run the setup program (it follows a few minutes after this release appears).
 **macOS:** download the macOS zip (it follows a few minutes after this release appears) and read README-macOS.txt inside.

@@ -1256,7 +1256,8 @@ fn presets_tab(ui: &mut Ui, st: &mut UiState) {
 
 fn controllers_tab(ui: &mut Ui, st: &mut UiState) {
     ui.heading("Controllers");
-    ui.label(RichText::new("Any class-compliant MIDI keyboard or controller plays the synth. In your DAW, put it on the track's input; in the app, connect it to Ouroboros Synth in qpwgraph (or route it with MIDI Bridge). Then apply a ready-made map, or right-click any knob or macro and choose MIDI learn.").color(DIM));
+    let connect = if cfg!(target_os = "linux") { "connect it to Ouroboros Synth in qpwgraph (or route it with MIDI Bridge)" } else { "just plug it in" };
+    ui.label(RichText::new(format!("Any class-compliant MIDI keyboard or controller plays the synth. In your DAW, put it on the track's input; in the app, {connect}. Then apply a ready-made map, or right-click any knob or macro and choose MIDI learn.")).color(DIM));
     ui.add_space(6.0);
     let mut structural = false;
     ui.horizontal_wrapped(|ui| {

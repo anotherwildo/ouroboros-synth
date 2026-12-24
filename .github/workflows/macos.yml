@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+    branches: [windows]   # only while this is being tested
 
 permissions:
   contents: write
@@ -29,8 +30,13 @@ jobs:
         run: cargo test --release --locked -p synth-core
       - name: Build (universal)
         run: |
-          cargo run --release --locked -p xtask -- bundle-universal ouroboros-synth --release
+          eval "$(packaging/native-audio.sh)"     # so the app hears keyboards and the default input
+          cargo run --release -p xtask -- bundle-universal ouroboros-synth --release --config "$NATIVE_AUDIO_CONFIG"
           ls -la target/bundled
+      - name: Tests of the audio and MIDI inputs
+        run: |
+          cd target/nih-plug-*/
+          cargo test --release --no-default-features --features standalone,vst3 --lib -- input_feed midi_inputs
       - name: Make the app
         env:
           APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
@@ -46,8 +52,9 @@ jobs:
           app="$out/Ouroboros Synth.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
           # the standalone app: one program for both Mac processors
+          eval "$(packaging/native-audio.sh)"
           for t in aarch64-apple-darwin x86_64-apple-darwin; do
-            cargo build --release --locked --bin ouroboros-synth --target $t
+            cargo build --release --config "$NATIVE_AUDIO_CONFIG" --bin ouroboros-synth --target $t
           done
           lipo -create -output "$app/Contents/MacOS/Ouroboros Synth" \
             target/aarch64-apple-darwin/release/ouroboros-synth target/x86_64-apple-darwin/release/ouroboros-synth
