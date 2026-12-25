@@ -606,7 +606,7 @@ impl Controller {
     }
     pub fn describe(self) -> &'static str {
         match self {
-            Controller::Midimix => "Faders 1–8 -> macros 1–8, master -> volume. The three knobs above each fader -> the first three knobs of rack modules 1–8 (in rack order, skipping in/out modules). Factory preset, channel 1 (Akai Configurator's default).",
+            Controller::Midimix => "Faders 1–8 -> macros 1–8, master -> volume. The three knobs above each fader -> the first three knobs of rack modules 1–8 (in rack order, skipping in/out modules). Factory preset, channel 1 (Ouroboros Controllers' default).",
             Controller::Mpd218 => "Pads play notes (bank A = C2 up, channel 10), so they play any patch or the drum inputs. Dials 1–6 (bank A, CC 3, 9, 12, 13, 14, 15) -> macros 1–6.",
             Controller::Keystation49 => "Keys and the pitch and mod wheels play straight in. The volume fader (CC 7) -> volume, sustain pedal works as usual.",
         }

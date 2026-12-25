@@ -38,7 +38,7 @@ Modules marked POLY run once per voice (up to 16). Poly signals into a mono modu
 
 ## Controllers and outside gear
 
-- **Any MIDI keyboard or controller** plays it: notes, velocity, pitch bend, mod wheel, sustain and aftertouch. MIDI learn maps any knob, fader or pad to any knob or macro. Ready-made maps follow the factory settings of a few common controllers (Akai MIDImix and MPD218, M-Audio Keystation 49).
+- **Any MIDI keyboard or controller** plays it: notes, velocity, pitch bend, mod wheel, sustain and aftertouch. MIDI learn maps any knob, fader or pad to any knob or macro. Ready-made maps follow the factory settings of a few common controllers (Akai MIDImix and MPD218, M-Audio Keystation 49). For any other, the Controllers tab imports and exports maps for the macros and volume; find and share them in the [controller map library](https://williammaitland.net/controller-maps).
 - **Hardware synths:** the MIDI out module sends notes (one per voice) and two CCs on the plugin's MIDI output. In the Linux app, connect it in qpwgraph or route it with MIDI Bridge; on macOS and Windows, use the plugin in a DAW for this.
 - **Eurorack:** the CV/gate out module sends eight DC signals on the plugin's CV outputs. The macOS and Windows apps have no CV outputs, so use the plugin there. Use a DC-coupled audio interface and calibrate with the tuner.
 - **Audio in:** run a guitar, mic or drum machine through the filters, granular and effects.
@@ -61,7 +61,7 @@ In the app, plug in a keyboard or controller and play; it doesn't matter whether
 **Windows 10 or 11:** run `OuroborosSynth-…-Windows-Setup.exe` from the [latest release](https://github.com/anotherwildo/ouroboros-synth/releases) that has one. It installs the app and, if you leave them ticked, the CLAP and VST3 plugins. Until it's signed, Windows warns you: click **More info**, then **Run anyway**.
 
 - The app plays every connected keyboard and controller, including ones you plug in later. If one does nothing, close other programs that use it: many work with one program at a time.
-- Sound goes to Windows's default output, which adds some delay to what you play. For the least delay, pick your interface's own ASIO driver in the app's **Audio** menu (it shows once an ASIO driver is installed), then the smallest block size that doesn't crackle. The plugin in a DAW, or [JACK](https://jackaudio.org) started before the app, work too.
+- Sound goes to Windows's default output, which adds some delay to what you play. For the least delay, pick your interface's own ASIO driver in the app's **Audio** menu (it shows once an ASIO driver is installed), then the smallest block size that doesn't crackle, and which of its inputs (for the Audio in module) and outputs to use. The plugin in a DAW, or [JACK](https://jackaudio.org) started before the app, work too.
 - `%APPDATA%\ouroboros-synth\log.txt` says which devices were opened. Your patches are in the `patches` folder next to it.
 
 ## Building and testing

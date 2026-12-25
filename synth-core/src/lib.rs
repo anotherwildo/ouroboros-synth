@@ -4,6 +4,7 @@
 
 pub mod dsp;
 pub mod engine;
+pub mod maps;
 pub mod module;
 pub mod modules;
 pub mod ouroboros_fx;
