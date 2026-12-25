@@ -297,6 +297,8 @@ fn top_bar(ui: &mut Ui, setter: &ParamSetter, st: &mut UiState) {
         for (t, name) in [(Tab::Rack, "Rack"), (Tab::Matrix, "Patch matrix"), (Tab::Presets, "Presets"), (Tab::Controllers, "Controllers"), (Tab::Help, "Help")] {
             ui.selectable_value(&mut st.tab, t, name);
         }
+        // in the app on Windows, with an ASIO driver installed
+        ouroboros_asio::menu::audio(ui);
         ui.separator();
         let mut p = st.shared.patch.lock();
         let mut changed = false;

@@ -18,6 +18,8 @@ path = "src/main.rs"
 
 [dependencies]
 synth-core = { path = "synth-core" }
+# low-delay audio on Windows: an interface's own driver, in the app
+ouroboros-asio = { git = "https://github.com/anotherwildo/ouroboros-studio", branch = "main", features = ["menu"] }
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", default-features = false, features = ["vst3", "standalone"] }
 nih_plug_egui = { git = "https://github.com/robbert-vdh/nih-plug.git" }
 serde = { version = "1", features = ["derive"] }
