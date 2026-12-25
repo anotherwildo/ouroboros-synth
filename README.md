@@ -61,7 +61,7 @@ In the app, plug in a keyboard or controller and play; it doesn't matter whether
 **Windows 10 or 11:** run `OuroborosSynth-…-Windows-Setup.exe` from the [latest release](https://github.com/anotherwildo/ouroboros-synth/releases) that has one. It installs the app and, if you leave them ticked, the CLAP and VST3 plugins. Until it's signed, Windows warns you: click **More info**, then **Run anyway**.
 
 - The app plays every connected keyboard and controller, including ones you plug in later. If one does nothing, close other programs that use it: many work with one program at a time.
-- Sound goes to Windows's default output, which adds some delay to what you play. For the least delay, use the plugin in a DAW with your interface's ASIO driver, or start [JACK](https://jackaudio.org) before the app.
+- Sound goes to Windows's default output, which adds some delay to what you play. For the least delay, pick your interface's own ASIO driver in the app's **Audio** menu (it shows once an ASIO driver is installed), then the smallest block size that doesn't crackle. The plugin in a DAW, or [JACK](https://jackaudio.org) started before the app, work too.
 - `%APPDATA%\ouroboros-synth\log.txt` says which devices were opened. Your patches are in the `patches` folder next to it.
 
 ## Building and testing

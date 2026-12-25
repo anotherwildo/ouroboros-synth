@@ -1,7 +1,7 @@
 //! The standalone app. On Linux, audio and MIDI go through JACK (PipeWire provides
 //! it on Fedora); connect keyboards and controllers to it in qpwgraph or MIDI
 //! Bridge. On macOS they go through CoreAudio and CoreMIDI, and on Windows through
-//! WASAPI (or JACK, if it's running) and Windows's MIDI; there the app listens to
+//! WASAPI, an ASIO driver (or JACK, if it's running) and Windows's MIDI; there the app listens to
 //! every keyboard and controller by itself.
 
 // no console window behind the app
@@ -37,6 +37,10 @@ fn main() {
             let _ = std::fs::remove_file(&log);
             std::env::set_var("NIH_LOG", log);
         }
+    }
+    if cfg!(windows) {
+        // the ASIO driver chosen in the Audio menu
+        ouroboros_asio::app::enable(ouroboros_synth::platform::data_home().join("ouroboros-synth").join("audio.txt"));
     }
     nih_export_standalone_with_args::<ouroboros_synth::OuroborosSynth, _>(args);
 }
