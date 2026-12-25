@@ -13,6 +13,7 @@ use nih_plug_egui::egui::{
 };
 use nih_plug_egui::{create_egui_editor, EguiState};
 
+use synth_core::maps::MapFile;
 use synth_core::module::{Category, Knob, ModuleDesc, Signal};
 use synth_core::modules;
 use synth_core::patch::{Mapping, ModuleInst, Patch, Target};
@@ -1256,9 +1257,11 @@ fn presets_tab(ui: &mut Ui, st: &mut UiState) {
 
 // ------------------------------------------------------------------ controllers
 
+const MAP_LIBRARY: &str = "https://williammaitland.net/controller-maps";
+
 fn controllers_tab(ui: &mut Ui, st: &mut UiState) {
     ui.heading("Controllers");
-    let connect = if cfg!(target_os = "linux") { "connect it to Ouroboros Synth in qpwgraph (or route it with MIDI Bridge)" } else { "just plug it in" };
+    let connect = if cfg!(target_os = "linux") { "connect it to Ouroboros Synth in qpwgraph (or route it with Ouroboros MIDI Bridge)" } else { "just plug it in" };
     ui.label(RichText::new(format!("Any class-compliant MIDI keyboard or controller plays the synth. In your DAW, put it on the track's input; in the app, {connect}. Then apply a ready-made map, or right-click any knob or macro and choose MIDI learn.")).color(DIM));
     ui.add_space(6.0);
     let mut structural = false;
@@ -1283,6 +1286,41 @@ fn controllers_tab(ui: &mut Ui, st: &mut UiState) {
         ui.label(format!("Last controller moved: CC {cc} on channel {ch}"));
     }
     ui.separator();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new("Any other controller:").strong()).on_hover_text("Or right-click a macro or a knob and choose MIDI learn");
+        if ui.button("Import a map…").on_hover_text("Its macro and volume controls go on this patch").clicked() {
+            if let Some(f) = rfd::FileDialog::new().add_filter("Controller map", &["json"]).pick_file() {
+                st.status = match std::fs::read_to_string(&f).map_err(|e| e.to_string()).and_then(|t| MapFile::parse(&t)) {
+                    Ok(m) => {
+                        m.apply(&mut st.shared.patch.lock());
+                        structural = true;
+                        format!("{} controls mapped", m.bindings.len())
+                    }
+                    Err(e) => format!("Couldn't import that map: {e}"),
+                };
+            }
+        }
+        if ui.button("Export this map…").on_hover_text("Saves this patch's macro and volume controls as a file. Mappings onto a module's knobs stay with the patch.").clicked() {
+            let (m, others) = MapFile::from_patch(&st.shared.patch.lock(), format!("Ouroboros Synth {}", env!("CARGO_PKG_VERSION")));
+            if m.bindings.is_empty() {
+                st.status = "This patch has no macro or volume mappings to export".into();
+            } else if let Some(f) = rfd::FileDialog::new().set_file_name("ouroboros-synth-map.json").add_filter("Controller map", &["json"]).save_file() {
+                let text = serde_json::to_string_pretty(&m).unwrap_or_default();
+                st.status = match std::fs::write(&f, text) {
+                    Ok(_) if others > 0 => format!("Exported {} controls. {others} on modules' knobs stay with the patch.", m.bindings.len()),
+                    Ok(_) => format!("Exported {} controls", m.bindings.len()),
+                    Err(e) => format!("Couldn't export: {e}"),
+                };
+            }
+        }
+        if ui.button("Find a map…").on_hover_text("Opens the controller map library on williammaitland.net. Download a map there, then import it.").clicked() {
+            crate::platform::open(format!("{MAP_LIBRARY}?app=ouroboros-synth"));
+        }
+        if ui.button("Share your map…").on_hover_text("Export your map first, then upload it on the page this opens").clicked() {
+            crate::platform::open(format!("{MAP_LIBRARY}#share"));
+        }
+    });
+    ui.add_space(6.0);
     ui.label(RichText::new("Mappings on this patch").strong());
     let patch = st.shared.patch.lock().clone();
     egui::ScrollArea::vertical().show(ui, |ui| {
@@ -1330,7 +1368,7 @@ fn help_tab(ui: &mut Ui, st: &mut UiState) {
             ("Patch matrix", "The same patch as a grid: outputs down the side, inputs across the top. Below it, modulation onto knobs as a list. Handy on a tablet or for big patches."),
             ("Clock", "Sequencers, synced LFOs and delays follow your DAW's tempo and position. When the host is stopped they keep running at its tempo, or switch the clock to Internal and set the tempo here (the app always runs this way)."),
             ("Outside gear", "MIDI out (hardware synth) sends notes and CCs; in your DAW route the plugin's MIDI out to your synth. CV/gate out sends eight DC signals on the plugin's CV outputs for Eurorack through a DC-coupled interface; calibrate with the tuner. To Ouroboros loop sends audio on the loop output so an Ouroboros track can record it."),
-            ("Shared with your other apps", "Ouroboros FX is the looper's own 18 effects. BeatPad drums plays BeatPad's kits, including kits you saved in BeatPad. Controller maps follow Akai Configurator's factory settings."),
+            ("Shared with your other apps", "Ouroboros FX is the looper's own 18 effects. BeatPad drums plays BeatPad's kits, including kits you saved in BeatPad. The Akai controllers' mappings follow their factory settings, which Ouroboros Controllers can restore."),
             ("Playing without a keyboard", "Click the keys at the bottom, or use the computer keyboard: A W S E D F T G Y H U J K play an octave, Z and X change octave."),
         ] {
             ui.label(RichText::new(h).strong().color(ACCENT));
