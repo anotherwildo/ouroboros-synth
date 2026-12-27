@@ -2,7 +2,7 @@
 # from a source RPM made by .copr/Makefile. The build downloads the Rust crates
 # pinned in Cargo.lock, so it runs with networking on (copr-cli --enable-net on),
 # like Ouroboros: nih-plug pins two revisions of baseview, which `cargo vendor` can't bundle.
-%global fallback_version 0.2.0
+%global fallback_version 0.3.0
 %global debug_package %{nil}
 
 Name:           ouroboros-synth
@@ -72,6 +72,10 @@ cargo test --release --locked -p synth-core
 %{_datadir}/icons/hicolor/scalable/apps/ouroboros-synth.svg
 
 %changelog
+* Sun Dec 27 2026 anotherwildo - 0.3.0-1
+- Controller maps: import, export and share the macros' and volume's controls
+- For Windows, with ASIO; keyboards and audio input in the Mac app
+
 * Sun Dec 20 2026 anotherwildo - 0.2.0-1
 - Ask the Tutor (Help tab, standalone app): learn Ouroboros Synth with a local AI tutor
   through Ollama, answering from its manual (optional: needs Ollama running)
